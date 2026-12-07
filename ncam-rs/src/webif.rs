@@ -149,15 +149,16 @@ fn check_digest(auth: &str, state: &WebifState) -> bool {
         return false;
     }
     let uri = get("uri");
+    let nonce = get("nonce");
     let nc = get("nc");
     let cnonce = get("cnonce");
     let response = get("response");
-    if uri.is_empty() || nc.is_empty() || cnonce.is_empty() || response.is_empty() {
+    if uri.is_empty() || nonce.is_empty() || nc.is_empty() || cnonce.is_empty() || response.is_empty() {
         return false;
     }
     let ha1 = md5::md5_hex(format!("{}:{}", state.user, state.pwd).as_bytes());
     let ha2 = md5::md5_hex(format!("GET:{uri}").as_bytes());
-    let expected = md5::md5_hex(format!("{ha1}:nonce:{nc}:{cnonce}:auth:{ha2}").as_bytes());
+    let expected = md5::md5_hex(format!("{ha1}:{nonce}:{nc}:{cnonce}:auth:{ha2}").as_bytes());
     expected == response
 }
 
