@@ -69,9 +69,15 @@ fn handle(mut stream: TcpStream, state: &WebifState) -> Result<()> {
         if trimmed.is_empty() {
             break;
         }
-        if let Some(v) = trimmed.to_ascii_lowercase().strip_prefix("authorization:") {
+        // Comparar el prefijo sin distinguir mayúsculas, pero conservar el
+        // valor original (no lowercasearlo): el header Authorization contiene
+        // "Digest" con mayúscula, y check_digest depende de esa cascidad.
+        let lower = trimmed.to_ascii_lowercase();
+        if lower.starts_with("authorization:") {
+            let v = &trimmed["authorization:".len()..];
             auth = v.trim().to_string();
-        } else if let Some(v) = trimmed.to_ascii_lowercase().strip_prefix("content-length:") {
+        } else if lower.starts_with("content-length:") {
+            let v = &trimmed["content-length:".len()..];
             content_length = v.trim().parse().unwrap_or(0);
         }
     }
