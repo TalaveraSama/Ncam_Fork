@@ -160,10 +160,9 @@ fn wait_for_shutdown() {
             STOP.store(true, Ordering::SeqCst);
         }
         // SIGINT = 2, SIGTERM = 15 (POSIX).
-        unsafe {
-            libc_signal(2, handler as usize);
-            libc_signal(15, handler as usize);
-        }
+        // `libc_signal` encapsula el `unsafe`; no se necesita block aquí.
+        libc_signal(2, handler as *const () as usize);
+        libc_signal(15, handler as *const () as usize);
         while !STOP.load(Ordering::SeqCst) {
             std::thread::sleep(std::time::Duration::from_millis(200));
         }
@@ -177,7 +176,7 @@ fn wait_for_shutdown() {
     }
 }
 
-/// Enlace mínimo a `signal` sin depender de `libc` crate.
+// Enlace mínimo a `signal` sin depender de `libc` crate.
 #[cfg(unix)]
 extern "C" {
     fn signal(signum: i32, handler: usize) -> usize;
