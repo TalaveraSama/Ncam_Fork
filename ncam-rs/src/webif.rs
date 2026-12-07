@@ -135,14 +135,25 @@ fn check_digest(auth: &str, state: &WebifState) -> bool {
         return false;
     }
     // Extrae los campos username, uri, nc, cnonce, response.
+    // Algunos campos (p. ej. `nc`) no llevan comillas en el header Digest,
+    // así que manejamos ambos formatos: `k="val"` y `k=val`.
     let get = |k: &str| -> String {
-        if let Some(start) = auth.find(&format!("{k}=\"")) {
-            let rest = &auth[start + k.len() + 2..];
-            if let Some(end) = rest.find('"') {
-                return rest[..end].to_string();
+        let needle = format!("{k}=");
+        let start = match auth.find(&needle) {
+            Some(s) => s + needle.len(),
+            None => return String::new(),
+        };
+        let rest = &auth[start..];
+        // Si el valor empieza con comilla, leer hasta la próxima comilla.
+        if let Some(rest_q) = rest.strip_prefix('"') {
+            if let Some(end) = rest_q.find('"') {
+                return rest_q[..end].to_string();
             }
+            return rest_q.to_string();
         }
-        String::new()
+        // Sin comillas: leer hasta la próxima coma o fin.
+        let end = rest.find(',').unwrap_or(rest.len());
+        rest[..end].trim().to_string()
     };
     let username = get("username");
     if username != state.user {
