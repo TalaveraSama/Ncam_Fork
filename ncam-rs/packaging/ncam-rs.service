@@ -1,0 +1,30 @@
+[Unit]
+Description=NCam-NG daemon (Rust) — cardserver + motor de caché v2 + WebIf
+Documentation=file:///usr/share/doc/ncam-ng-rust/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# El binario Rust corre en primer plano (no se demoniza), así que Type=simple.
+ExecStart=/usr/local/bin/ncam -c /etc/ncam
+WorkingDirectory=/var/lib/ncam
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+LimitNOFILE=16384
+
+# Capturar stdout/stderr al journald (para journalctl -u ncam-rs).
+StandardOutput=journal
+StandardError=journal
+
+# Ejecutar como usuario no root (seguro). Para depurar, puedes temporalmente
+# comentar User/Group para correr como root y ver si el problema es de
+# permisos. Para usar un usuario dedicado:
+#   useradd -r -s /usr/sbin/nologin ncam
+# y cambia User/Group a continuación.
+User=nobody
+Group=nogroup
+
+[Install]
+WantedBy=multi-user.target
