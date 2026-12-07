@@ -75,8 +75,9 @@ else
     echo "    $CONF_DIR/ncam.conf ya existe (no se sobreescribe)."
 fi
 
-# 4. Directorio de trabajo.
-mkdir -p /var/lib/ncam
+# 4. Directorio de trabajo y directorio del logfile (la config usa /tmp/ncam-rs/ncam.log).
+mkdir -p /var/lib/ncam /tmp/ncam-rs
+chmod 1777 /tmp/ncam-rs 2>/dev/null || true
 
 # 5. Instalar el unit systemd.
 echo ">>> Instalando servicio systemd: $SERVICE"
