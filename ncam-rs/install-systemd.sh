@@ -19,16 +19,40 @@ CONF_DIR="/etc/ncam"
 SERVICE="/etc/systemd/system/ncam-rs.service"
 SERVICE_SRC="$(dirname "$0")/packaging/ncam-rs.service"
 
-# 1. Compilar si no hay binario release.
-if ! command -v cargo >/dev/null 2>&1; then
-    echo "ERROR: cargo no encontrado. Instala Rust primero (rustup)." >&2
-    exit 1
-fi
-
 cd "$(dirname "$0")"
+
+# 1. Compilar si no hay binario release.
+# Nota: bajo `sudo` el PATH se limpia, así que `cargo` (en ~/.cargo/bin)
+# no aparece. Primero buscamos un `cargo` válido; si el binario ya existe,
+# no hace falta.
+find_cargo() {
+    if command -v cargo >/dev/null 2>&1; then
+        command -v cargo
+        return 0
+    fi
+    # Bajo sudo, HOME suele ser /root, pero el usuario real tiene cargo en
+    # su ~/.cargo/bin. Buscamos en los usuarios del sistema.
+    for home in /home/* /root; do
+        if [ -x "$home/.cargo/bin/cargo" ]; then
+            echo "$home/.cargo/bin/cargo"
+            return 0
+        fi
+    done
+    return 1
+}
+
 if [ ! -x "target/release/$BIN_NAME" ]; then
-    echo ">>> Compilando (cargo build --release)..."
-    cargo build --release
+    CARGO_BIN="$(find_cargo || true)"
+    if [ -z "$CARGO_BIN" ]; then
+        echo "ERROR: no se encontró 'cargo' y no hay binario previo." >&2
+        echo "       Instala Rust (rustup) o compila primero como usuario normal:" >&2
+        echo "       cargo build --release" >&2
+        exit 1
+    fi
+    echo ">>> Compilando con $CARGO_BIN (cargo build --release)..."
+    # Aseguramos el PATH de cargo para que el compilador enlazador funcione.
+    CARGO_BIN_DIR="$(dirname "$CARGO_BIN")"
+    PATH="$CARGO_BIN_DIR:$PATH" "$CARGO_BIN" build --release
 fi
 
 if [ ! -x "target/release/$BIN_NAME" ]; then
