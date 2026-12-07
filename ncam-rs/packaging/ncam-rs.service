@@ -1,0 +1,27 @@
+[Unit]
+Description=NCam-NG daemon (Rust) — cardserver + motor de caché v2 + WebIf
+Documentation=file:///usr/share/doc/ncam-ng-rust/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# El binario Rust corre en primer plano (no se demoniza), así que Type=simple.
+ExecStart=/usr/local/bin/ncam -c /etc/ncam
+WorkingDirectory=/var/lib/ncam
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+LimitNOFILE=16384
+
+# Ejecutar como usuario no root (seguro). Asigna un usuario dedicado si lo
+# prefieres: crea el usuario con `useradd -r -s /usr/sbin/nologin ncam` y
+# cambia User=/Group= a continuación.
+User=nobody
+Group=nogroup
+
+# Variables de entorno útiles (opcionales).
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target

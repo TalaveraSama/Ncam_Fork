@@ -65,6 +65,34 @@ ncam -c <directorio-config> [-d <0|1|2>] [-V]
   -V, --version      muestra la versión
 ```
 
+## Instalar como servicio systemd
+
+Para que el daemon corra como servicio (sin terminal), usa el script:
+
+```bash
+sudo ./install-systemd.sh
+```
+
+Hace: compila si falta, copia el binario a `/usr/local/bin/ncam`, crea
+`/etc/ncam/ncam.conf` (de ejemplo), instala el unit `ncam-rs.service` y lo
+activa/arranca.
+
+**Control del servicio:**
+
+```bash
+systemctl status ncam-rs        # estado
+systemctl restart ncam-rs      # reiniciar
+systemctl stop ncam-rs         # detener
+journalctl -u ncam-rs -f        # logs en vivo
+```
+
+**Editar la config:** `/etc/ncam/ncam.conf` (cambia `httpuser`/`httppwd` del
+`[webif]` y los puertos newcamd). Recarga con `systemctl restart ncam-rs`.
+
+> Si usas otro usuario que `nobody`, crea un usuario dedicado:
+> `sudo useradd -r -s /usr/sbin/nologin ncam` y cambia `User`/`Group` en
+> `/etc/systemd/system/ncam-rs.service`.
+
 ## Páginas del WebIf
 
 - `/` — dashboard de estado (entradas caché, aciertos, estado).
