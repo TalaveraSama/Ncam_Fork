@@ -57,22 +57,26 @@ impl NewcamdServer {
     pub fn serve(self) -> Result<()> {
         let mut handles = Vec::new();
         for ncd in self.ports {
+            // Capturar los datos para el log antes de mover `ncd` al closure.
+            let port = ncd.port;
+            let n_filters = ncd.filters.len();
+            let caid_list: Vec<String> = ncd
+                .filters
+                .iter()
+                .map(|f| format!("{:04X}", f.caid))
+                .collect();
             let ncd = ncd.clone();
             let handle = thread::spawn(move || {
                 if let Err(e) = listen_port(&ncd) {
-                    log::error(format!("newcamd puerto {}: {}", ncd.port, e));
+                    log::error(format!("newcamd puerto {}: {}", port, e));
                 }
             });
             handles.push(handle);
             log::system(format!(
                 "newcamd: escuchando en puerto {} con {} filtro(s) CAID: {}",
-                ncd.port,
-                ncd.filters.len(),
-                ncd.filters
-                    .iter()
-                    .map(|f| format!("{:04X}", f.caid))
-                    .collect::<Vec<_>>()
-                    .join(", ")
+                port,
+                n_filters,
+                caid_list.join(", ")
             ));
         }
         for h in handles {

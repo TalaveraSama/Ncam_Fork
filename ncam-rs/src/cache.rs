@@ -62,7 +62,7 @@ impl CacheEngine {
         match inner.get(key) {
             Some(e) => {
                 let age = now.duration_since(e.upd);
-                let ttl = Duration::from_secs(self.cfg.max_time);
+                let ttl = Duration::from_secs(self.cfg.max_time as u64);
                 if age > ttl {
                     // Expirada: se borra y cuenta como expirada.
                     inner.remove(key);
@@ -87,11 +87,13 @@ impl CacheEngine {
         if self.cfg.max_entries > 0 && inner.len() >= self.cfg.max_entries && !inner.contains_key(&key) {
             let batch = self.eviction_batch();
             // Orden LRU: las entradas más antiguas son las de `upd` mínima.
-            let mut by_age: Vec<(&Vec<u8>, Instant)> =
-                inner.iter().map(|(k, v)| (k, v.upd)).collect();
+            // Recogemos las claves (copia) antes de mutar `inner` para evitar
+            // el conflicto de préstamos (immutable durante la iteración).
+            let mut by_age: Vec<(Vec<u8>, Instant)> =
+                inner.iter().map(|(k, v)| (k.clone(), v.upd)).collect();
             by_age.sort_by_key(|(_, t)| *t);
             for (k, _) in by_age.into_iter().take(batch) {
-                inner.remove(k);
+                inner.remove(&k);
             }
         }
         inner.insert(

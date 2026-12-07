@@ -239,7 +239,9 @@ pub fn parse(content: &str) -> Result<Config> {
         }
         if let Some(body) = line.strip_prefix('[').and_then(|b| b.strip_suffix(']')) {
             current = Some(body.trim().to_string());
-            sections.entry(current.clone()).or_default();
+            if let Some(sec) = current.as_ref() {
+                sections.entry(sec.clone()).or_default();
+            }
             continue;
         }
         if let Some((key, val)) = line.split_once('=') {

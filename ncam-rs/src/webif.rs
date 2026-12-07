@@ -162,7 +162,7 @@ fn check_digest(auth: &str, state: &WebifState) -> bool {
 }
 
 /// Cabecera de desafío Digest.
-fn digest_challenge(state: &WebifState) -> String {
+fn digest_challenge(_state: &WebifState) -> String {
     let nonce = format!("{:x}", now_millis());
     format!("WWW-Authenticate: Digest algorithm=\"MD5\", realm=\"ncam\", qop=\"auth\", nonce=\"{nonce}\", opaque=\"\"\r\n")
 }

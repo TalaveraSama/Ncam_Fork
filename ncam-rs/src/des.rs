@@ -93,9 +93,9 @@ fn f(r_high: u64, subkey: u64) -> u64 {
     let expanded = permute(r_high, &E);
     let x = expanded ^ subkey;
     let mut out = 0u64;
-    for i in 0..8 {
+    for i in 0..8usize {
         let mut six = 0u64;
-        for j in 0..6 {
+        for j in 0..6usize {
             let p = i * 6 + j + 1;
             six |= ((x >> (64 - p)) & 1) << (5 - j);
         }
@@ -103,7 +103,7 @@ fn f(r_high: u64, subkey: u64) -> u64 {
         let b5 = six & 1;
         let row = ((b0 << 1) | b5) as usize;
         let col =
-            (((six >> 4) & 1) << 3) | (((six >> 3) & 1) << 2) | (((six >> 2) & 1) << 1) | ((six >> 1) & 1);
+            ((((six >> 4) & 1) << 3) | (((six >> 3) & 1) << 2) | (((six >> 2) & 1) << 1) | ((six >> 1) & 1)) as usize;
         let val = SBOX[i * 64 + row * 16 + col] as u64;
         for k in 0..4 {
             let bit = (val >> (3 - k)) & 1;
@@ -116,8 +116,8 @@ fn f(r_high: u64, subkey: u64) -> u64 {
 /// Genera las 16 subclaves.
 fn key_schedule(key: u64) -> [u64; 16] {
     let permuted = permute(key, &PC1); // 56 bits en las posiciones 1..56
-    let left = (permuted >> 36) & 0x0FFFFFFF; // bits 1..28
-    let right = (permuted >> 8) & 0x0FFFFFFF; // bits 29..56
+    let left: u32 = ((permuted >> 36) & 0x0FFFFFFF) as u32; // bits 1..28
+    let right: u32 = ((permuted >> 8) & 0x0FFFFFFF) as u32; // bits 29..56
     let mut l = left;
     let mut r = right;
     let mut subkeys = [0u64; 16];

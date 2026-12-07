@@ -63,14 +63,14 @@ fn enabled(level: Level) -> bool {
     LEVELS[idx].load(Ordering::Relaxed) >= level as u8
 }
 
-fn emit(level: Level, target: &str, msg: &str) {
+fn emit(level: Level, target: &str, msg: String) {
     if !enabled(level) {
         return;
     }
     let line = format!("[{}] {} | {}\n", level.tag(), target, msg);
     let _ = std::io::stdout().write_all(line.as_bytes());
     if let Ok(guard) = FILE.lock() {
-        if let Some(f) = guard.as_ref() {
+        if let Some(mut f) = guard.as_mut() {
             let _ = f.write_all(line.as_bytes());
         }
     }
