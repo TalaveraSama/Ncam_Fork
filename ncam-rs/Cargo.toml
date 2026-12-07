@@ -1,0 +1,28 @@
+[package]
+name = "ncam-rs"
+version = "2.6.0"
+edition = "2021"
+rust-version = "1.70"
+description = "NCam-NG en Rust: daemon de tarjetas con motor de caché v2, WebIf moderno y newcamd multi-CAID"
+license = "GPL-2.0-or-later"
+readme = "README.md"
+
+[lib]
+name = "ncam"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ncam"
+path = "src/main.rs"
+
+# Sin dependencias externas: solo std.
+# Esto maximiza la portabilidad y permite compilar offline
+# (cargo build --offline) en máquinas sin acceso a crates.io.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
